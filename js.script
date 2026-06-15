@@ -1,0 +1,355 @@
+// ============================================================
+//  script.js — Teste da Alma Gêmea
+//  Aluno: [SEU NOME]
+//  Projeto: Site com apoio de IA Generativa
+// ============================================================
+
+
+// ============================================================
+//  1. MODO ESCURO
+// ============================================================
+
+/**
+ * Alterna entre modo claro e modo escuro.
+ * Salva a preferência no localStorage para manter ao recarregar.
+ */
+function alternarTema() {
+  const body   = document.body;
+  const botao  = document.getElementById('btnTema');
+
+  body.classList.toggle('escuro');
+
+  // Muda o ícone do botão
+  if (body.classList.contains('escuro')) {
+    botao.textContent = '☀️';
+    localStorage.setItem('tema', 'escuro');
+  } else {
+    botao.textContent = '🌙';
+    localStorage.setItem('tema', 'claro');
+  }
+}
+
+/**
+ * Ao carregar a página, verifica se o usuário prefere modo escuro
+ * e aplica automaticamente.
+ */
+function carregarTema() {
+  const temaSalvo = localStorage.getItem('tema');
+  const botao     = document.getElementById('btnTema');
+
+  if (temaSalvo === 'escuro') {
+    document.body.classList.add('escuro');
+    botao.textContent = '☀️';
+  }
+}
+
+
+// ============================================================
+//  2. JOGO — CÁLCULO DO AMOR
+// ============================================================
+
+/**
+ * Gera um número "hash" consistente a partir dos dois nomes.
+ * Isso garante que o mesmo par de nomes sempre terá a mesma porcentagem.
+ *
+ * @param {string} nome1
+ * @param {string} nome2
+ * @returns {number} — número positivo baseado nos nomes
+ */
+function calcularHash(nome1, nome2) {
+  // Junta os dois nomes, coloca em minúsculo e ordena as letras
+  // Assim "Ana & João" é igual a "João & Ana"
+  const combinado = (nome1 + nome2).toLowerCase().split('').sort().join('');
+
+  let hash = 0;
+  for (let i = 0; i < combinado.length; i++) {
+    // Operação bit a bit para gerar número variado
+    hash = (hash * 31 + combinado.charCodeAt(i)) & 0xffffffff;
+  }
+
+  return Math.abs(hash);
+}
+
+/**
+ * Retorna a mensagem e o emoji adequados conforme a porcentagem.
+ *
+ * @param {number} porcentagem — valor de 0 a 100
+ * @returns {{ emoji: string, texto: string }}
+ */
+function obterMensagem(porcentagem) {
+  if (porcentagem <= 39) {
+    return { emoji: '😬', texto: 'Ops... talvez sejam apenas amigos por enquanto!' };
+  }
+  if (porcentagem <= 59) {
+    return { emoji: '😊', texto: 'Tem uma faísca aqui! Com esforço pode dar certo.' };
+  }
+  if (porcentagem <= 74) {
+    return { emoji: '😍', texto: 'Combinação especial! Há muita afinidade entre vocês.' };
+  }
+  if (porcentagem <= 89) {
+    return { emoji: '🥰', texto: 'Uau! Vocês têm uma conexão muito forte e linda!' };
+  }
+  return { emoji: '💍', texto: 'ALMAS GÊMEAS! O universo conspirou por vocês!' };
+}
+
+/**
+ * Função principal: lê os campos, calcula a compatibilidade e
+ * exibe o resultado animado na tela.
+ */
+function calcularAmor() {
+  // Lê os valores dos campos de texto
+  const nome1 = document.getElementById('nome1').value.trim();
+  const nome2 = document.getElementById('nome2').value.trim();
+
+  // Valida — os dois campos precisam estar preenchidos
+  if (!nome1 || !nome2) {
+    alert('💕 Preencha os dois nomes para continuar!');
+    return;
+  }
+
+  // Calcula a porcentagem entre 20% e 99%
+  const hash        = calcularHash(nome1, nome2);
+  const porcentagem = 20 + (hash % 80);
+
+  // Busca mensagem e emoji para essa porcentagem
+  const { emoji, texto } = obterMensagem(porcentagem);
+
+  // Seleciona os elementos do HTML que serão atualizados
+  const divResultado  = document.getElementById('resultado');
+  const barraFill     = document.getElementById('barraFill');
+  const porcDisplay   = document.getElementById('porcDisplay');
+  const emojiEl       = document.getElementById('emojiRes');
+  const mensagemEl    = document.getElementById('msgAmor');
+  const nomesEl       = document.getElementById('nomesLabel');
+  const coracoesArea  = document.getElementById('coracoesArea');
+
+  // Reseta a animação para recomeçar do zero
+  barraFill.style.width  = '0%';
+  porcDisplay.textContent = '0%';
+  divResultado.classList.remove('visivel');
+
+  // Pequena pausa para o CSS "ver" o reset antes de animar
+  setTimeout(function () {
+    // Mostra a área de resultado com animação CSS
+    divResultado.classList.add('visivel');
+
+    // Preenche os textos
+    nomesEl.textContent   = nome1 + ' & ' + nome2;
+    emojiEl.textContent   = emoji;
+    mensagemEl.textContent = texto;
+
+    // ── Animação: contador e barra de progresso ──
+    let contador = 0;
+    const passo  = Math.ceil(porcentagem / 60); // quantos % por frame
+
+    const intervalo = setInterval(function () {
+      contador = Math.min(contador + passo, porcentagem);
+      barraFill.style.width   = contador + '%';
+      porcDisplay.textContent = contador + '%';
+
+      // Para o intervalo quando chega na porcentagem final
+      if (contador >= porcentagem) {
+        clearInterval(intervalo);
+      }
+    }, 18); // ~60fps
+
+    // ── Cria os coraçõezinhos flutuantes ──
+    coracoesArea.innerHTML = ''; // limpa os anteriores
+
+    const emojisCoracao = ['❤️', '💕', '💖', '💗', '💓', '💞', '🌹', '💝'];
+    const quantidade    = Math.floor(porcentagem / 10); // mais corações = mais amor
+
+    for (let i = 0; i < quantidade; i++) {
+      const span         = document.createElement('span');
+      span.className     = 'coracao';
+      span.textContent   = emojisCoracao[i % emojisCoracao.length];
+      span.style.animationDelay = (i * 0.28) + 's';
+      coracoesArea.appendChild(span);
+    }
+
+    // Armazena o último resultado para o ranking
+    ultimoResultado = { nome1, nome2, porcentagem };
+
+    // Rola suavemente até o resultado
+    divResultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  }, 80);
+}
+
+// Guarda o último resultado para usar no ranking
+let ultimoResultado = null;
+
+
+// ============================================================
+//  3. RANKING — localStorage
+// ============================================================
+
+/**
+ * Salva o resultado atual no ranking (localStorage).
+ * O ranking é ordenado por porcentagem (maior primeiro).
+ */
+function salvarNoRanking() {
+  if (!ultimoResultado) return;
+
+  const { nome1, nome2, porcentagem } = ultimoResultado;
+
+  // Lê o ranking atual do localStorage
+  const ranking = obterRanking();
+
+  // Verifica se esse par já existe
+  const jaExiste = ranking.some(function (item) {
+    return (
+      (item.nome1 === nome1 && item.nome2 === nome2) ||
+      (item.nome1 === nome2 && item.nome2 === nome1)
+    );
+  });
+
+  if (jaExiste) {
+    alert('💕 Esse casal já está no ranking!');
+    return;
+  }
+
+  // Adiciona e ordena do maior para o menor
+  ranking.push({ nome1, nome2, porcentagem });
+  ranking.sort(function (a, b) { return b.porcentagem - a.porcentagem; });
+
+  // Salva de volta no localStorage (converte para texto JSON)
+  localStorage.setItem('ranking', JSON.stringify(ranking));
+
+  // Atualiza a exibição na tela
+  exibirRanking();
+
+  alert('✅ Salvo no ranking!');
+}
+
+/**
+ * Lê e retorna o ranking do localStorage.
+ * Se não existir, retorna array vazio.
+ *
+ * @returns {Array}
+ */
+function obterRanking() {
+  const dados = localStorage.getItem('ranking');
+  if (!dados) return [];
+
+  try {
+    return JSON.parse(dados); // converte texto JSON de volta para array
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * Renderiza os itens do ranking na tela.
+ */
+function exibirRanking() {
+  const lista   = document.getElementById('listaRanking');
+  const ranking = obterRanking();
+
+  // Limpa a lista atual
+  lista.innerHTML = '';
+
+  if (ranking.length === 0) {
+    lista.innerHTML = '<li class="ranking-vazio">Nenhum casal no ranking ainda... Seja o primeiro! 💕</li>';
+    return;
+  }
+
+  // Medalhas para os 3 primeiros
+  const medalhas = ['🥇', '🥈', '🥉'];
+
+  ranking.forEach(function (item, indice) {
+    const li = document.createElement('li');
+
+    const medalha = medalhas[indice] || '💕';
+    const emoji   = item.porcentagem >= 90 ? '💍'
+                  : item.porcentagem >= 75 ? '🥰'
+                  : item.porcentagem >= 60 ? '😍'
+                  : '😊';
+
+    li.innerHTML =
+      '<span>' + medalha + ' ' + item.nome1 + ' & ' + item.nome2 + '</span>' +
+      '<span>' + emoji + ' ' + item.porcentagem + '%</span>';
+
+    li.style.animationDelay = (indice * 0.08) + 's';
+    lista.appendChild(li);
+  });
+}
+
+/**
+ * Limpa todo o ranking do localStorage e da tela.
+ */
+function limparRanking() {
+  if (!confirm('Tem certeza que quer limpar o ranking? 💔')) return;
+  localStorage.removeItem('ranking');
+  exibirRanking();
+}
+
+
+// ============================================================
+//  4. FORMULÁRIO DE CONTATO
+// ============================================================
+
+/**
+ * Simula o envio do formulário de contato.
+ * Na prática, aqui você conectaria a um back-end ou serviço de e-mail.
+ *
+ * @param {Event} evento — evento de submit do formulário
+ */
+function enviarFormulario(evento) {
+  // Impede o comportamento padrão (recarregar a página)
+  evento.preventDefault();
+
+  const nome      = document.getElementById('fNome').value.trim();
+  const email     = document.getElementById('fEmail').value.trim();
+  const mensagem  = document.getElementById('fMensagem').value.trim();
+
+  // Validação básica
+  if (!nome || !email || !mensagem) {
+    alert('Por favor, preencha todos os campos!');
+    return;
+  }
+
+  // Exibe mensagem de sucesso
+  const msgSucesso = document.getElementById('msgSucesso');
+  msgSucesso.classList.add('visivel');
+
+  // Limpa o formulário
+  document.getElementById('fNome').value      = '';
+  document.getElementById('fEmail').value     = '';
+  document.getElementById('fMensagem').value  = '';
+
+  // Esconde a mensagem de sucesso após 4 segundos
+  setTimeout(function () {
+    msgSucesso.classList.remove('visivel');
+  }, 4000);
+}
+
+
+// ============================================================
+//  5. TECLA ENTER PARA CALCULAR
+// ============================================================
+
+/**
+ * Permite pressionar Enter em qualquer campo de nome
+ * para disparar o cálculo.
+ */
+document.addEventListener('keydown', function (evento) {
+  if (evento.key === 'Enter') {
+    // Só calcula se o foco não estiver no formulário de contato
+    const foco = document.activeElement;
+    if (foco && (foco.id === 'fNome' || foco.id === 'fEmail' || foco.id === 'fMensagem')) {
+      return; // deixa o form funcionar normalmente
+    }
+    calcularAmor();
+  }
+});
+
+
+// ============================================================
+//  6. INICIALIZAÇÃO — roda quando a página carrega
+// ============================================================
+
+window.addEventListener('DOMContentLoaded', function () {
+  carregarTema();  // aplica modo escuro se estava salvo
+  exibirRanking(); // mostra o ranking salvo
+});
