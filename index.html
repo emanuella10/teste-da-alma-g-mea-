@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💘 Teste da Alma Gêmea</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- BOTÃO MODO ESCURO -->
+  <button class="btn-tema" id="btnTema" onclick="alternarTema()">🌙</button>
+
+  <!-- MENU -->
+  <header>
+    <nav class="menu">
+      <a href="#inicio">Início</a>
+      <a href="#como-funciona">Como Funciona</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <!-- JOGO PRINCIPAL -->
+  <section id="inicio" class="secao-hero">
+    <div class="card-principal">
+      <span class="icone-topo">💘</span>
+      <h1>Teste da Alma Gêmea</h1>
+      <p class="subtitulo">Descubra o quanto vocês foram feitos um para o outro...</p>
+
+      <div class="grupo-inputs">
+        <input type="text" id="nome1" placeholder="💁 Seu nome" maxlength="20" />
+        <span class="separador">💞</span>
+        <input type="text" id="nome2" placeholder="🥰 Nome do amor" maxlength="20" />
+      </div>
+
+      <button class="btn-calcular" onclick="calcularAmor()">Calcular o Amor ✨</button>
+
+      <div class="resultado" id="resultado">
+        <div class="divisor"></div>
+        <p class="nomes-casal" id="nomesLabel"></p>
+        <div class="barra-fundo">
+          <div class="barra-fill" id="barraFill"></div>
+        </div>
+        <div class="porcentagem" id="porcDisplay">0%</div>
+        <span class="emoji-resultado" id="emojiRes">💗</span>
+        <p class="mensagem" id="msgAmor"></p>
+        <div class="coracoes-area" id="coracoesArea"></div>
+        <button class="btn-salvar" onclick="salvarNoRanking()">💾 Salvar no Ranking</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona" class="secao-info">
+    <h2>Como Funciona? 🤔</h2>
+    <div class="cards-info">
+      <div class="card-info">
+        <span>✍️</span>
+        <h3>Passo 1</h3>
+        <p>Digite o seu nome e o nome da pessoa especial nos campos acima.</p>
+      </div>
+      <div class="card-info">
+        <span>✨</span>
+        <h3>Passo 2</h3>
+        <p>Clique em <strong>"Calcular o Amor"</strong> e aguarde a magia!</p>
+      </div>
+      <div class="card-info">
+        <span>💌</span>
+        <h3>Passo 3</h3>
+        <p>Veja a porcentagem de compatibilidade e salve no Ranking!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RANKING -->
+  <section id="ranking" class="secao-ranking">
+    <h2>🏆 Ranking dos Casais</h2>
+    <p class="ranking-desc">Os casais mais compatíveis que já testaram!</p>
+    <ul class="lista-ranking" id="listaRanking">
+      <li class="ranking-vazio">Nenhum casal no ranking ainda... Seja o primeiro! 💕</li>
+    </ul>
+    <button class="btn-limpar" onclick="limparRanking()">🗑️ Limpar Ranking</button>
+  </section>
+
+  <!-- CONTATO -->
+  <section id="contato" class="secao-contato">
+    <h2>📬 Fale Conosco</h2>
+    <p class="contato-desc">Tem sugestões ou encontrou um bug? Nos conte!</p>
+    <form class="formulario" onsubmit="enviarFormulario(event)">
+      <input type="text" id="fNome" placeholder="Seu nome" required />
+      <input type="email" id="fEmail" placeholder="Seu e-mail" required />
+      <textarea id="fMensagem" rows="4" placeholder="Sua mensagem..." required></textarea>
+      <button type="submit" class="btn-enviar">Enviar Mensagem 💌</button>
+    </form>
+    <div class="msg-sucesso" id="msgSucesso">
+      ✅ Mensagem enviada com sucesso! Obrigado 💕
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer>
+    <p>💘 Teste da Alma Gêmea &nbsp;|&nbsp; Feito com muito amor ❤️</p>
+    <p class="rodape-aviso">Apenas para diversão — baseado na magia dos nomes ✨</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
